@@ -1,0 +1,543 @@
+<!DOCTYPE html>
+<html lang="pt-BR" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Luan Maker Filmagens - Sua Visão, Nossa Realidade Cinematográfica</title>
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Orbitron & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Orbitron:wght@700;900&display=swap" rel="stylesheet">
+    
+    <!-- Alpine.js for interactivity -->
+    <script src="https://cdn.jsdelivr.net/npm/alpinejs@3.x.x/dist/cdn.min.js"></script>
+    
+    <!-- Swiper.js for Carousels -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #0D0F1A;
+            --primary-color: #00F6FF;
+            --secondary-color: #7E22CE;
+            --text-color: #E0E0E0;
+            --border-color: rgba(0, 246, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            overflow-x: hidden;
+        }
+        .font-heading {
+            font-family: 'Orbitron', sans-serif;
+        }
+        .hero-video-overlay {
+            background: linear-gradient(to top, var(--bg-color) 0%, rgba(13, 15, 26, 0.7) 50%, var(--bg-color) 100%);
+        }
+        .cta-button {
+            transition: all 0.3s ease;
+            box-shadow: 0 0 15px rgba(0, 246, 255, 0.3), inset 0 0 5px rgba(0, 246, 255, 0.2);
+            border: 1px solid var(--primary-color);
+            background-color: rgba(0, 246, 255, 0.1);
+            backdrop-filter: blur(5px);
+        }
+        .cta-button:hover {
+            background-color: rgba(0, 246, 255, 0.3);
+            box-shadow: 0 0 25px rgba(0, 246, 255, 0.6), inset 0 0 10px rgba(0, 246, 255, 0.3);
+            transform: translateY(-3px) scale(1.05);
+        }
+        .section-title {
+            @apply font-heading text-3xl md:text-4xl font-bold text-white mb-4;
+        }
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--border-color);
+            border-radius: 1rem;
+            transition: all 0.4s ease;
+            transform-style: preserve-3d;
+        }
+        .glass-card:hover {
+            border-color: var(--primary-color);
+            transform: translateY(-10px) rotateX(5deg) rotateY(-5deg);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        
+        /* Swiper Styles for Coverflow */
+        .swiper-coverflow {
+            padding-top: 50px;
+            padding-bottom: 50px;
+        }
+        .swiper-slide {
+            background-position: center;
+            background-size: cover;
+            width: 280px;
+            height: 498px;
+            background-color: #11131f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            border-radius: 1rem;
+            cursor: pointer;
+            box-shadow: 0 15px 50px rgba(0,0,0,0.5);
+            position: relative;
+            border: 2px solid transparent;
+            transition: border-color 0.3s ease;
+        }
+        .swiper-slide:hover {
+            border-color: var(--primary-color);
+        }
+        .video-thumb {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.3s ease;
+        }
+        .swiper-slide:hover .video-thumb {
+            transform: scale(1.1);
+        }
+        .thumb-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 50%);
+            opacity: 1;
+            transition: opacity 0.3s ease;
+        }
+        .thumb-content {
+            position: relative;
+            z-index: 2;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            padding: 1rem;
+            width: 100%;
+            height: 100%;
+        }
+        .play-icon {
+            width: 60px;
+            height: 60px;
+            color: white;
+            background-color: rgba(0,0,0,0.5);
+            border-radius: 50%;
+            padding: 10px;
+            box-shadow: 0 0 20px var(--primary-color);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+        .swiper-slide:hover .play-icon {
+            transform: scale(1.1);
+            box-shadow: 0 0 30px var(--primary-color);
+        }
+        .video-title {
+            position: absolute;
+            bottom: 1.5rem;
+            left: 1.5rem;
+            right: 1.5rem;
+            font-weight: bold;
+            color: white;
+            font-size: 1rem;
+            opacity: 0;
+            transform: translateY(20px);
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+        .swiper-slide:hover .video-title {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .swiper-slide iframe {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+        .swiper-pagination-bullet-active {
+            background: var(--primary-color) !important;
+        }
+
+        /* Scroll Animations */
+        .reveal {
+            opacity: 0;
+            transform: translateY(30px);
+            transition: opacity 0.8s ease, transform 0.8s ease;
+        }
+        .reveal.visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+        
+        /* Particle background */
+        #particles-js {
+            position: fixed;
+            width: 100%;
+            height: 100%;
+            top: 0;
+            left: 0;
+            z-index: -1;
+        }
+    </style>
+</head>
+<body x-data="{ openModal: false, videoUrl: '', activeTab: 'corporativo' }">
+    
+    <div id="particles-js"></div>
+
+    <!-- Header -->
+    <header class="bg-black/30 backdrop-blur-sm fixed top-0 left-0 right-0 z-50">
+        <div class="container mx-auto px-6 py-4 flex justify-between items-center">
+            <a href="#" class="font-heading text-2xl font-bold text-white">LUAN<span class="text-[var(--primary-color)]">MAKER</span></a>
+            <nav class="hidden md:flex space-x-8 items-center">
+                <a href="#portfolio" class="hover:text-[var(--primary-color)] transition">Portfólio</a>
+                <a href="#plans" class="hover:text-[var(--primary-color)] transition">Planos</a>
+                <a href="#contact" class="hover:text-[var(--primary-color)] transition">Contato</a>
+            </nav>
+            <a href="#contact" class="cta-button text-[var(--primary-color)] font-bold py-2 px-6 rounded-lg">
+                Fale Conosco
+            </a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Hero Section -->
+        <section id="home" class="relative h-screen flex items-center justify-center text-center overflow-hidden">
+            <video autoplay muted loop playsinline class="absolute top-0 left-0 w-full h-full object-cover z-0">
+                <source src="https://assets.mixkit.co/videos/preview/mixkit-digital-animation-of-a-rotating-futuristic-structure-42415-large.mp4" type="video/mp4">
+            </video>
+            <div class="absolute top-0 left-0 w-full h-full hero-video-overlay z-10"></div>
+            <div class="relative z-20 container mx-auto px-6">
+                <h1 class="font-heading text-4xl md:text-6xl lg:text-7xl font-black text-white leading-tight mb-4 reveal">
+                    Sua Visão, Nossa<br> <span class="text-[var(--primary-color)]">Realidade Cinematográfica</span>
+                </h1>
+                <p class="text-lg md:text-xl text-gray-300 max-w-3xl mx-auto mb-8 reveal" style="transition-delay: 0.2s;">
+                    Cansado de vídeos comuns? Elevamos seu projeto a um novo patamar com produções de vanguarda que capturam, emocionam e convertem.
+                </p>
+                <a href="#plans" class="cta-button text-[var(--primary-color)] font-bold py-3 px-8 rounded-lg text-lg reveal" style="transition-delay: 0.4s;">
+                    Ver Oferta Especial
+                </a>
+            </div>
+        </section>
+
+        <!-- Portfolio Section with Carousels -->
+        <section id="portfolio" class="py-20 md:py-28">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title reveal">Nosso Trabalho Fala por Nós</h2>
+                <p class="text-lg text-gray-400 max-w-3xl mx-auto mb-12 reveal" style="transition-delay: 0.2s;">Explore projetos reais e imagine o que podemos fazer pela sua marca.</p>
+                
+                <div class="reveal" style="transition-delay: 0.4s;">
+                    <!-- Tabs -->
+                    <div class="flex justify-center space-x-2 md:space-x-4 mb-8">
+                        <button @click="activeTab = 'corporativo'" :class="{'bg-[var(--primary-color)] text-black': activeTab === 'corporativo', 'border border-[var(--border-color)] text-gray-300': activeTab !== 'corporativo'}" class="font-bold py-2 px-6 rounded-lg transition text-sm md:text-base">Corporativo</button>
+                        <button @click="activeTab = 'social'" :class="{'bg-[var(--primary-color)] text-black': activeTab === 'social', 'border border-[var(--border-color)] text-gray-300': activeTab !== 'social'}" class="font-bold py-2 px-6 rounded-lg transition text-sm md:text-base">Redes Sociais</button>
+                        <button @click="activeTab = 'eventos'" :class="{'bg-[var(--primary-color)] text-black': activeTab === 'eventos', 'border border-[var(--border-color)] text-gray-300': activeTab !== 'eventos'}" class="font-bold py-2 px-6 rounded-lg transition text-sm md:text-base">Eventos</button>
+                    </div>
+
+                    <!-- Carousels -->
+                    <div class="relative">
+                        <!-- Corporativo Carousel -->
+                        <div x-show="activeTab === 'corporativo'" class="swiper swiper-coverflow" id="swiper-corporativo">
+                            <div class="swiper-wrapper"></div>
+                            <div class="swiper-pagination"></div>
+                        </div>
+                        <!-- Social Media Carousel -->
+                        <div x-show="activeTab === 'social'" class="swiper swiper-coverflow" id="swiper-social">
+                             <div class="swiper-wrapper"></div>
+                            <div class="swiper-pagination"></div>
+                        </div>
+                        <!-- Eventos Carousel -->
+                        <div x-show="activeTab === 'eventos'" class="swiper swiper-coverflow" id="swiper-eventos">
+                            <div class="swiper-wrapper"></div>
+                            <div class="swiper-pagination"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pricing Plans -->
+        <section id="plans" class="py-20 md:py-28 bg-black/20">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title reveal">OFERTA ESPECIAL DE LANÇAMENTO</h2>
+                <p class="text-lg text-gray-400 max-w-3xl mx-auto mb-6 reveal" style="transition-delay: 0.2s;">Esta é sua chance de ter um vídeo profissional com condições que não vão se repetir. Qualidade máxima, investimento inteligente.</p>
+                <div class="bg-red-500 text-white font-bold py-3 px-6 rounded-lg inline-block mb-10 reveal" style="transition-delay: 0.4s;">
+                    <span class="text-lg">Esta oferta expira em:</span>
+                    <span id="countdown" class="font-heading text-2xl ml-3">23:59:59</span>
+                </div>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-8 max-w-4xl mx-auto">
+                    <!-- Plano Essencial -->
+                    <div class="glass-card p-8 text-left flex flex-col reveal" style="transition-delay: 0.6s;">
+                        <h3 class="font-heading text-2xl text-[var(--primary-color)] mb-2">PLANO ESSENCIAL</h3>
+                        <p class="text-gray-400 mb-6">Perfeito para quem busca agilidade e impacto nas redes sociais.</p>
+                        <div class="mb-6">
+                            <span class="text-2xl text-gray-500 line-through">De R$ 2.200</span>
+                            <p class="font-heading text-4xl font-bold text-white">Por R$ 1.800</p>
+                        </div>
+                        <ul class="space-y-4 text-gray-300 mb-8 flex-grow">
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>Vídeo final de até 60s (formato vertical/quadrado)</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>Captação profissional em 4K</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>Edição dinâmica e trilha sonora licenciada</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>1 rodada de ajustes</span></li>
+                        </ul>
+                        <a href="#contact" class="w-full text-center cta-button text-[var(--primary-color)] font-bold py-3 px-8 rounded-lg">QUERO ESTA OFERTA</a>
+                    </div>
+                    <!-- Plano Premium -->
+                    <div class="glass-card p-8 text-left flex flex-col border-2 border-[var(--primary-color)] relative reveal" style="transition-delay: 0.8s;">
+                        <span class="absolute -top-4 right-4 bg-[var(--primary-color)] text-black font-bold py-1 px-4 rounded-full text-sm">MAIS ESCOLHIDO</span>
+                        <h3 class="font-heading text-2xl text-[var(--primary-color)] mb-2">PLANO PREMIUM</h3>
+                        <p class="text-gray-400 mb-6">A solução completa para vídeos corporativos e projetos que demandam excelência total.</p>
+                         <div class="mb-6">
+                            <span class="text-2xl text-gray-500 line-through">De R$ 5.500</span>
+                            <p class="font-heading text-4xl font-bold text-white">Por R$ 4.500</p>
+                        </div>
+                        <ul class="space-y-4 text-gray-300 mb-8 flex-grow">
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>Vídeo final de até 3 minutos</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>**Tudo do plano Essencial, e mais:**</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>Roteirização e direção criativa</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>Color grading cinematográfico</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>Motion graphics e legendas</span></li>
+                            <li class="flex items-start"><span class="text-[var(--primary-color)] mr-3 mt-1">✓</span><span>2 rodadas de ajustes</span></li>
+                        </ul>
+                        <a href="#contact" class="w-full text-center cta-button text-[var(--primary-color)] font-bold py-3 px-8 rounded-lg">GARANTIR MEU PREMIUM</a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Contact / Final CTA -->
+        <section id="contact" class="py-20 md:py-28">
+            <div class="container mx-auto px-6 text-center">
+                <h2 class="section-title reveal">Vamos Construir o Futuro?</h2>
+                <p class="text-lg text-gray-400 max-w-3xl mx-auto mb-12 reveal" style="transition-delay: 0.2s;">
+                    Sua visão é o ponto de partida. Me diga o que você precisa e vamos transformar isso em uma peça audiovisual que gera resultados.
+                </p>
+                <form action="#" method="POST" class="max-w-xl mx-auto space-y-6 text-left reveal" style="transition-delay: 0.4s;">
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-300">Seu nome</label>
+                        <input type="text" name="name" id="name" required class="mt-1 w-full bg-gray-800/50 border-[var(--border-color)] rounded-md py-3 px-4 text-white focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] transition">
+                    </div>
+                    <div>
+                        <label for="email" class="block text-sm font-medium text-gray-300">Seu melhor e-mail</label>
+                        <input type="email" name="email" id="email" required class="mt-1 w-full bg-gray-800/50 border-[var(--border-color)] rounded-md py-3 px-4 text-white focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] transition">
+                    </div>
+                    <div>
+                        <label for="message" class="block text-sm font-medium text-gray-300">Descreva seu projeto (quanto mais detalhes, melhor!)</label>
+                        <textarea name="message" id="message" rows="4" required class="mt-1 w-full bg-gray-800/50 border-[var(--border-color)] rounded-md py-3 px-4 text-white focus:ring-[var(--primary-color)] focus:border-[var(--primary-color)] transition"></textarea>
+                    </div>
+                    <div class="text-center pt-4">
+                        <button type="submit" class="cta-button w-full text-[var(--primary-color)] font-bold py-4 px-8 rounded-lg text-lg">
+                            Receber Orçamento Gratuito
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="border-t border-[var(--border-color)] relative z-10">
+        <div class="container mx-auto px-6 py-8 text-center text-gray-500">
+            <p>© 2025 Luan Maker Filmagens. Criando o amanhã, hoje.</p>
+        </div>
+    </footer>
+
+    <!-- Video Modal -->
+    <div x-show="openModal" @keydown.escape.window="openModal = false" class="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-4" style="display: none;">
+        <div class="relative w-full max-w-sm" @click.away="openModal = false">
+            <button @click="openModal = false" class="absolute -top-10 right-0 text-white text-5xl font-thin">&times;</button>
+            <div class="aspect-w-9 aspect-h-16 bg-black rounded-lg overflow-hidden">
+                <iframe :src="openModal ? videoUrl + '?autoplay=1' : ''" frameborder="0" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture" allowfullscreen class="w-full h-full"></iframe>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Particles.js -->
+    <script src="https://cdn.jsdelivr.net/npm/particles.js@2.0.0/particles.min.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            // Particles.js Config
+            particlesJS("particles-js", {
+                "particles": {
+                    "number": { "value": 60, "density": { "enable": true, "value_area": 800 } },
+                    "color": { "value": "#00F6FF" },
+                    "shape": { "type": "circle" },
+                    "opacity": { "value": 0.5, "random": true },
+                    "size": { "value": 3, "random": true },
+                    "line_linked": { "enable": true, "distance": 150, "color": "#7E22CE", "opacity": 0.2, "width": 1 },
+                    "move": { "enable": true, "speed": 1, "direction": "none", "random": false, "straight": false, "out_mode": "out", "bounce": false }
+                },
+                "interactivity": {
+                    "detect_on": "canvas",
+                    "events": { "onhover": { "enable": true, "mode": "repulse" }, "onclick": { "enable": true, "mode": "push" }, "resize": true },
+                    "modes": { "repulse": { "distance": 100, "duration": 0.4 }, "push": { "particles_nb": 4 } }
+                },
+                "retina_detect": true
+            });
+
+            const videoData = {
+                corporativo: [
+                    { id: 'qyiAUlGQFjs', title: 'Projeto Corporativo #1' },
+                    { id: 'YrsQzEEuzvA', title: 'Projeto Corporativo #2' },
+                    { id: 'oXNTQW-93Hw', title: 'Projeto Corporativo #3' }
+                ],
+                social: [
+                    { id: 'UP_P_HPVSW8', title: 'Redes Sociais #1' },
+                    { id: 'poRJX3G6vEQ', title: 'Redes Sociais #2' },
+                    { id: 'ZgZTqa1J7rI', title: 'Redes Sociais #3' }
+                ],
+                eventos: [
+                    { id: '_LUK4CSQcIY', title: 'Cobertura de Evento #1' },
+                    { id: 'NTnq28u_LbY', title: 'Cobertura de Evento #2' },
+                    { id: 'Zj4OlB3OWiU', title: 'Cobertura de Evento #3' }
+                ]
+            };
+
+            const createCoverHTML = (video) => `
+                <img src="https://img.youtube.com/vi/${video.id}/hqdefault.jpg" class="video-thumb" alt="${video.title}" loading="lazy">
+                <div class="thumb-overlay"></div>
+                <div class="thumb-content">
+                    <svg class="play-icon" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"></path></svg>
+                    <h4 class="video-title">${video.title}</h4>
+                </div>
+            `;
+
+            const populateSwiper = (category) => {
+                const wrapper = document.querySelector(`#swiper-${category} .swiper-wrapper`);
+                if (!wrapper) return;
+                wrapper.innerHTML = ''; // Clear existing slides
+                videoData[category].forEach(video => {
+                    const slide = document.createElement('div');
+                    slide.className = 'swiper-slide';
+                    slide.dataset.videoId = video.id;
+                    slide.setAttribute('x-on:click', `openModal = true; videoUrl = 'https://www.youtube.com/embed/${video.id}'`);
+                    slide.innerHTML = createCoverHTML(video);
+                    wrapper.appendChild(slide);
+                });
+            };
+
+            const createAutoplaySwiper = (selector) => {
+                const swiperEl = document.querySelector(selector);
+                if (!swiperEl) return;
+
+                let slides = swiperEl.querySelectorAll('.swiper-slide');
+
+                const stopAllVideos = () => {
+                    slides.forEach(slide => {
+                        if (slide.querySelector('iframe')) {
+                            const videoId = slide.dataset.videoId;
+                            const video = videoData[selector.split('-')[1]].find(v => v.id === videoId);
+                            if (video) {
+                                slide.innerHTML = createCoverHTML(video);
+                            }
+                        }
+                    });
+                };
+
+                const playVideo = (slide) => {
+                    if (!slide) return;
+                    stopAllVideos();
+                    const videoId = slide.dataset.videoId;
+                    if (videoId) {
+                        slide.innerHTML = `<iframe src="https://www.youtube.com/embed/${videoId}?autoplay=1&mute=1&controls=0&showinfo=0&loop=1&playlist=${videoId}" frameborder="0" allow="autoplay" allowfullscreen></iframe>`;
+                    }
+                };
+                
+                swiperEl.addEventListener('mouseenter', (e) => {
+                    const slide = e.target.closest('.swiper-slide');
+                    if(slide) {
+                       playVideo(slide);
+                    }
+                }, true);
+
+                const swiper = new Swiper(selector, {
+                    // Responsive settings
+                    // Mobile first approach
+                    effect: 'slide',
+                    grabCursor: true,
+                    centeredSlides: true,
+                    loop: true,
+                    slidesPerView: 1,
+                    spaceBetween: 30,
+                    pagination: { el: `${selector} .swiper-pagination`, clickable: true },
+                    
+                    // Desktop settings
+                    breakpoints: {
+                        768: { // tablets and above
+                            effect: 'coverflow',
+                            slidesPerView: 'auto',
+                            coverflowEffect: {
+                                rotate: 0,
+                                stretch: 0,
+                                depth: 200,
+                                modifier: 1,
+                                slideShadows: false,
+                            },
+                        }
+                    },
+
+                    on: {
+                        init: function() {
+                            slides = this.slides; // update slides reference after loop clones are created
+                            playVideo(this.slides[this.activeIndex]);
+                        },
+                        slideChangeTransitionEnd: function () {
+                            playVideo(this.slides[this.activeIndex]);
+                        },
+                    },
+                });
+
+                swiperEl.addEventListener('mouseleave', stopAllVideos);
+                return swiper;
+            };
+
+            let swipers = {};
+            
+            // Populate and initialize swipers
+            Object.keys(videoData).forEach(category => {
+                populateSwiper(category);
+                swipers[category] = createAutoplaySwiper(`#swiper-${category}`);
+            });
+
+
+            // 24-Hour Countdown Timer
+            const countdownElement = document.getElementById('countdown');
+            function updateCountdown() {
+                const now = new Date();
+                const tomorrow = new Date(now);
+                tomorrow.setDate(tomorrow.getDate() + 1);
+                tomorrow.setHours(0, 0, 0, 0);
+                const diff = tomorrow - now;
+                const hours = Math.floor(diff / (1000 * 60 * 60));
+                const minutes = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                const seconds = Math.floor((diff % (1000 * 60)) / 1000);
+                countdownElement.textContent = `${String(hours).padStart(2, '0')}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+            }
+            setInterval(updateCountdown, 1000);
+            updateCountdown();
+
+            // Scroll Reveal Animation
+            const revealElements = document.querySelectorAll('.reveal');
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('visible');
+                    }
+                });
+            }, { threshold: 0.1 });
+            revealElements.forEach(el => observer.observe(el));
+        });
+    </script>
+
+</body>
+</html>
